@@ -79,14 +79,14 @@ To leave a file alone, exclude it from your config's finder: `->setFinder(Finder
 
 ## Why not `phpdoc_var_without_name`
 
-PHP-CS-Fixer has a rule for properties and constants, `phpdoc_var_without_name`, but it is faulty, so don't turn it on, beside ours or in its place. Seen in PHP-CS-Fixer 3.95.33 on 2027-01-01, it:
+PHP-CS-Fixer has its own rule for properties and constants, `phpdoc_var_without_name`. Use that rule or ours, not both: with both on, the names ours keeps are still removed. In PHP-CS-Fixer 3.95.33, the built-in rule:
 
 - removes every `$name` on the tag's first line, so `@var Closure(int $price, int $quantity): int` becomes `@var Closure(int, int): int`. A check that holds closures to those names then has nothing to check
 - takes variables out of descriptions: `The sum of $price and $quantity` becomes `The sum of and`
 - misses the name after a type of several lines
 - misses a class constant that doesn't start with its visibility, and a file with only interfaces or enums
 
-The rule for properties and constants is needed only until that is fixed. The one for statements stays either way, since `phpdoc_var_without_name` leaves every statement alone. `test_the_built_in_fixer_still_removes_the_names_inside_a_type` runs the built-in rule, and fails once it keeps the names inside a type. Then run the fixtures in `tests/Fixture/` through the built-in rule: if what it still gets wrong doesn't matter to you, go back to it and delete ours from this package.
+The rule for properties and constants is needed only while the built-in one works this way. The one for statements stays either way, since `phpdoc_var_without_name` leaves every statement alone. `test_the_built_in_fixer_still_removes_the_names_inside_a_type` runs the built-in rule, and fails once it keeps the names inside a type. Then run the fixtures in `tests/Fixture/` through the built-in rule: if the differences that remain don't matter to you, go back to it and delete ours from this package.
 
 ## Development
 
