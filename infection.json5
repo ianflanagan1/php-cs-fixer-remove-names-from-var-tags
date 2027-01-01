@@ -1,0 +1,19 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["src"]
+    },
+    // Lists every mutant that escaped or wasn't covered, with its diff
+    "logs": {
+        "text": "php://stderr"
+    },
+    // Every mutant must be killed. Ignore one only when it can't change behaviour, under
+    // "mutators", with a comment saying why.
+    "mutators": {
+        "@default": true,
+        // The parser gives every node an end when its config asks for indexes, so nothing reaches the throw
+        "Throw_": {"ignore": ["IanFlanagan\\PhpCsFixerRules\\RemoveNamesFromVarTags\\VarTagNames::endIndex"]}
+    },
+    "minMsi": 100,
+    "minCoveredMsi": 100
+}

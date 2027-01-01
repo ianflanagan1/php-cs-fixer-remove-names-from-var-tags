@@ -1,0 +1,38 @@
+{
+    "name": "ianflanagan1/php-cs-fixer-remove-names-from-var-tags",
+    "description": "Two PHP-CS-Fixer rules that remove the variable name after the type in a @var tag, one on properties and class constants and one on statements, and keep the names inside the type, such as those of a closure's parameters.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["php-cs-fixer", "php-cs-fixer-custom-fixer", "coding-standard", "fixer"],
+    "authors": [
+        {
+            "name": "Ian Flanagan"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpdoc-parser": "^2.0"
+    },
+    "require-dev": {
+        "infection/infection": "^0.35",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "IanFlanagan\\PhpCsFixerRules\\RemoveNamesFromVarTags\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "IanFlanagan\\PhpCsFixerRules\\RemoveNamesFromVarTags\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "infection/extension-installer": false
+        },
+        "sort-packages": true
+    }
+}

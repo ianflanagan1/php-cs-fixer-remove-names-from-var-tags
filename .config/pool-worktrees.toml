@@ -1,0 +1,17 @@
+# See ~/projects/go/pool-worktrees/README.md.
+
+# composer.lock is gitignored, since this is a library.
+on-acquire-copy-to-pool-worktree-from-main-worktree = ["composer.lock"]
+on-acquire-copy-to-pool-worktree-from-last-landed-pool-worktree = []
+
+on-create-copy-to-pool-worktree-from-target = []
+
+on-reuse-delete-gitignored-files-in-pool-worktree-except = [".devbox", "vendor", ".php-cs-fixer.cache", ".phpstan.cache"]
+
+on-acquire-or-land-install-dependencies-in-pool-worktree-command = ["devbox", "run", "--", "task", "setup:pool-worktree"]
+
+on-land-verify-in-pool-worktree-command = ["devbox", "run", "--", "task", "pre-commit"]
+# Acquire copies composer.lock in, so a change to it counts though git ignores it.
+on-acquire-or-land-install-dependencies-if-these-files-change = ["devbox.json", "devbox.lock", "composer.json", "composer.lock"]
+on-acquire-or-land-install-from-empty-in-pool-worktree-if-these-folders-changed = ["vendor"]
+on-land-install-dependencies-in-target-command = ["devbox", "run", "--", "task", "setup:dependencies"]

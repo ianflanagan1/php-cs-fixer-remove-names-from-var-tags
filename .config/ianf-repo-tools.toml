@@ -1,0 +1,8 @@
+#:schema https://raw.githubusercontent.com/ianflanagan1/repo-tools/main/schema/ianf-repo-tools.v3.json
+version = 3
+work-reaches-trunk-by = "landing-locally"
+repo-fix-skips-this-worktree = false
+
+[remotes.origin]
+git-host = "github"
+visibility = "public"

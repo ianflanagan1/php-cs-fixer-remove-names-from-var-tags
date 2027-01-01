@@ -1,0 +1,111 @@
+version: '3'
+
+includes:
+  # The worktree pool: task pool:start, pool:land, pool:status.
+  pool:
+    taskfile: ~/projects/go/pool-worktrees/Taskfile.pool.yml
+    optional: true
+
+tasks:
+  setup:
+    desc: Set up the main worktree, once after cloning (safe to re-run)
+    aliases: [setup:main-worktree]
+    cmds:
+      - task: setup:once-per-clone
+      - task: setup:once-per-main-or-stack-worktree
+
+  setup:stack-worktree:
+    desc: Set up a new stack worktree; stack-worktrees new runs it
+    preconditions:
+      - sh: test -n "$STACK_MAIN_WORKTREE"
+        msg: 'stack-worktrees new runs this, and says where the main worktree is'
+    cmds:
+      # Git ignores it, so the new worktree has none
+      - cp "$STACK_MAIN_WORKTREE/composer.lock" composer.lock
+      - task: setup:once-per-main-or-stack-worktree
+
+  setup:pool-worktree:
+    desc: Set up a pool worktree; task pool:acquire and task pool:land run it when what it installs changed
+    cmds:
+      - task: setup:dependencies
+
+  setup:dependencies:
+    desc: Install what composer.lock lists; part of every worktree's setup, and task pool:land runs it in the worktree it landed on
+    cmds:
+      - composer install --no-interaction --no-progress
+
+  setup:once-per-main-or-stack-worktree:
+    desc: What the main worktree and each stack worktree need of their own; part of setup and setup:stack-worktree
+    cmds:
+      - task: setup:dependencies
+      - if command -v devbox >/dev/null && command -v direnv >/dev/null; then direnv allow; fi
+
+  setup:once-per-clone:
+    desc: What every worktree of a clone shares; part of setup
+    cmds:
+      # The pre-commit hook runs task pre-commit. Git reads a relative hooks path from the
+      # top of the working tree, so each pool worktree runs its own copy of .githooks.
+      - git config core.hooksPath .githooks
+
+  pre-commit:
+    desc: With everything staged, fix what the fixers can, lint, analyze, run the unit tests and stage the fixes; the git pre-commit hook runs it
+    # The fixers and checks work on the files on disk, not the index, so what
+    # is committed must be exactly the working tree: no unstaged change and no
+    # untracked file that isn't ignored.
+    preconditions:
+      - sh: git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]
+        msg: 'Unstaged or untracked changes: run git add -A, then commit again'
+    cmds:
+      - task: fix
+      - task: lint
+      - task: analyze
+      - task: test:unit
+      # Stage what the fixers changed, so it goes into the commit; git reads
+      # the index again after the hook.
+      - git add -A
+
+  check:
+    desc: For CI. Fail where a fixer would change a file, lint, analyze and run every test; changes nothing
+    cmds:
+      - task: fix:check
+      - task: lint
+      - task: analyze
+      - task: test:all
+
+  fix:
+    desc: Format the PHP files with PHP-CS-Fixer, as .php-cs-fixer.php configures it
+    cmds:
+      - vendor/bin/php-cs-fixer fix --show-progress none
+
+  fix:check:
+    desc: Fail where PHP-CS-Fixer would change a file; changes nothing
+    cmds:
+      - vendor/bin/php-cs-fixer check --show-progress none --diff
+
+  lint:
+    desc: Run the project's own rules; there are none yet
+    cmds: []
+
+  analyze:
+    desc: Run PHPStan, as phpstan.neon configures it
+    cmds:
+      - vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  test:unit:
+    desc: Run the PHPUnit tests
+    cmds:
+      - vendor/bin/phpunit
+
+  test:mutation:
+    desc: Run Infection over src/, as infection.json5 configures it; fails unless every mutant is killed
+    cmds:
+      # pcov, from devbox.json, is Infection's coverage driver.
+      - vendor/bin/infection --threads=max --no-progress --with-uncovered --show-mutations=0
+
+  test:all:
+    desc: Run every test, the PHPUnit tests and then Infection
+    aliases: [test]
+    cmds:
+      - task: test:unit
+      # Mutation testing is slow by nature, so it runs here and in CI, not in pre-commit.
+      - task: test:mutation
