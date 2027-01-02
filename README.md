@@ -79,10 +79,16 @@ To leave a file alone, exclude it from your config's finder: `->setFinder(Finder
 
 ## Why not `phpdoc_var_without_name`
 
-PHP-CS-Fixer has its own rule for properties and constants, `phpdoc_var_without_name`. Use that rule or ours, not both: with both on, the names ours keeps are still removed. In PHP-CS-Fixer 3.95.33, the built-in rule:
+PHP-CS-Fixer has its own rule for properties and constants, `phpdoc_var_without_name`. Use that rule or ours, not both: with both on, the names ours keeps are still removed.
 
-- removes every `$name` on the tag's first line, so `@var Closure(int $price, int $quantity): int` becomes `@var Closure(int, int): int`. A check that holds closures to those names then has nothing to check
-- takes variables out of descriptions: `The sum of $price and $quantity` becomes `The sum of and`
+In PHP-CS-Fixer 3.95.33, the built-in rule removes every variable name on the tag's first line, not only the property's own. That is reported in [#10326](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/issues/10326), with a fix proposed in [#10327](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/pull/10327). It:
+
+1. strips the parameter names out of `Closure(...)` and `callable(...)` types: `@var Closure(int $price, int $quantity): int` becomes `@var Closure(int, int): int`. PHPStan and Psalm then reject a call that passes those arguments by name
+2. deletes variable names mentioned in descriptions: `The sum of $price and $quantity` becomes `The sum of and`
+3. corrupts the type when a variable name is followed on the same line by a longer one that starts with it: `Closure(int $foo, int $foobar): int` becomes `Closure(int, intbar): int`
+
+It also:
+
 - misses the name after a type of several lines
 - misses a class constant that doesn't start with its visibility, and a file with only interfaces or enums
 
